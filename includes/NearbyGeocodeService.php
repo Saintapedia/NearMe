@@ -15,7 +15,6 @@ namespace MediaWiki\Extension\NearMe;
 use BagOStuff;
 use MediaWiki\Http\HttpRequestFactory;
 use MediaWiki\MediaWikiServices;
-use ObjectCache;
 use WANObjectCache;
 use Wikimedia\IPUtils;
 
@@ -47,7 +46,7 @@ class NearbyGeocodeService {
 		$this->http = $http ?? $services->getHttpRequestFactory();
 		$this->cache = $cache ?? $services->getMainWANObjectCache();
 		// Local cluster BagOStuff supports atomic add(); WANObjectCache does not expose it.
-		$this->lockCache = $lockCache ?? ObjectCache::getLocalClusterInstance();
+		$this->lockCache = $lockCache ?? $services->getObjectCacheFactory()->getLocalClusterInstance();
 	}
 
 	/**

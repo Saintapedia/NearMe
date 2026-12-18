@@ -10,7 +10,7 @@ declare( strict_types = 1 );
 namespace MediaWiki\Extension\NearMe;
 
 use ExtensionRegistry;
-use Html;
+use MediaWiki\Html\Html;
 use MediaWiki\MediaWikiServices;
 use MediaWiki\Title\Title;
 use ParserOptions;

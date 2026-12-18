@@ -12,7 +12,7 @@ namespace MediaWiki\Extension\NearMe;
 use CargoSQLQuery;
 use CargoUtils;
 use MWException;
-use Title;
+use MediaWiki\Title\Title;
 
 /**
  * Service for querying Cargo coordinate fields near a point.
