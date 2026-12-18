@@ -17,13 +17,13 @@ Built for [Saintapedia](https://saintapedia.org) as a Cargo-native alternative t
 - **Parish-first** — defaults to Saintapedia's `Parishes` Cargo table (`ParishLocation` coordinates)
 - **Example location** — “Try without GPS” link for Philadelphia, PA (override via `$wgNearMeExamples` or wiki config)
 - **Multi-table support** — add Saints, Shrines, etc. via `$wgNearMeTables`
-- **MW 1.39+ compatible** — no Codex/Vue dependency (unlike upstream NearbyPages 1.47+)
+- **MW 1.43+ compatible** — no Codex/Vue dependency (unlike upstream NearbyPages 1.47+)
 
 ## Requirements
 
 | Component | Version |
 |---|---|
-| MediaWiki | >= 1.39 |
+| MediaWiki | >= 1.43 |
 | Cargo | >= 3.0 |
 | PHP | >= 8.1 |
 

@@ -7,7 +7,7 @@
 | maintainer      = [[User:PhotographerTom|Tom O'Neill]]
 | version         = 0.2.5
 | update          = 2026-07-17
-| mediawiki       = 1.39+
+| mediawiki       = 1.43+
 | php             = 8.1+
 | needs-updatephp = No
 | license         = MIT
