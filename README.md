@@ -120,9 +120,8 @@ Per-source options in `MediaWiki:NearMe-config` / `$wgNearMeTables`:
 |-----|---------|
 | `searchFields` | Cargo columns OR-matched with `LIKE %query%` on Search (default: `_pageName` + `labelField`) |
 | `displayFields` | Extra columns returned as `fields` and shown under each match |
-| `autocompleteField` | Single Cargo field for typeahead (`pfautocomplete` / `cargoautocomplete`; default: `labelField`) |
 
-**Page Forms integration:** if Extension:PageForms is loaded, the hero combobox suggestions call `action=pfautocomplete&cargo_table=…&cargo_field=…` — the same API form inputs use. Choosing a suggestion (or pressing Search) still resolves coordinates via `cargonearbysearch` so Nearby can center on that place.
+**Typeahead:** suggestions under the search box come from `cargonearbysearch` over `searchFields`, plus `cargonearbygeocode` when geocoding is enabled. Choosing a suggestion (or pressing Search) centers the map on that place. Page Forms is not used: an `autocompleteField` key is still accepted in the config but does nothing in 0.3.0.
 
 Example Parishes entry:
 
