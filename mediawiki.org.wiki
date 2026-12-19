@@ -2,7 +2,7 @@
 | status          = stable
 | type1           = specialpage
 | type2           = api
-| description     = Cargo-backed location discovery via Special:Nearby and action=cargonearby
+| description     = Cargo-backed location discovery via Special:NearMe and action=cargonearby
 | author          = [[User:PhotographerTom|Tom O'Neill]], Saintapedia contributors
 | maintainer      = [[User:PhotographerTom|Tom O'Neill]]
 | version         = 0.3.0
@@ -28,25 +28,23 @@
 * $wgNearMeGeocodeMaxLimit
 * $wgNearMeGeocodeMinInterval
 }}
-The '''NearMe''' extension provides '''Special:Nearby''' for finding wiki pages near a geographic coordinate, using {{ll|Extension:Cargo}} {{ll|Extension:Cargo/Data_types#Coordinates|Coordinates}} fields and Cargo's <code>NEAR</code> SQL query. It exposes <code>action=cargonearby</code> for the same search from JavaScript or external tools.
+The '''NearMe''' extension provides '''Special:NearMe''' for finding wiki pages near a geographic coordinate, using {{ll|Extension:Cargo}} {{ll|Extension:Cargo/Data_types#Coordinates|Coordinates}} fields and Cargo's <code>NEAR</code> SQL query. It exposes <code>action=cargonearby</code> for the same search from JavaScript or external tools.
 
 NearMe is a Cargo-native alternative to {{ll|Extension:NearbyPages|NearbyPages}}, which depends on {{ll|Extension:GeoData|GeoData}}. Do not enable both NearMe and NearbyPages if they register the same special page name.
 
 Developed for and used on [https://saintapedia.org/ Saintapedia].
 
-== Special:Nearby ==
+== Special:NearMe ==
 
 The special page requests the user's location (with permission), or accepts manual coordinates in the URL hash, for example:
 
 <syntaxhighlight lang="text">
-https://example.org/wiki/Special:Nearby#/coord/40.4406,-79.9959
+https://example.org/wiki/Special:NearMe#/coord/40.4406,-79.9959
 </syntaxhighlight>
 
 Results are distance-sorted pages from the configured Cargo tables. Optional example links (default: Philadelphia, PA; configurable in <code>MediaWiki:NearMe-config</code> or <code>$wgNearMeExamples</code>) let users try a fixed location without GPS.
 
 Optional Leaflet map when {{ll|Extension:Maps|Maps}} is installed.
-
-<code>Special:NearMe</code> is a deprecated alias for the same page (bookmarks only).
 
 === Search by name or place ===
 
