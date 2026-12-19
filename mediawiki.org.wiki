@@ -54,8 +54,8 @@ The landing screen has a search box over configured Cargo fields, so readers can
 : Cargo columns matched as substrings. Default: <code>_pageName</code> and <code>labelField</code>.
 ; <code>displayFields</code>
 : Extra columns shown under each match.
-; <code>autocompleteField</code>
-: The field used for typeahead suggestions. Default: <code>labelField</code>. Suggestions come from the <code>cargonearbysearch</code> API, plus <code>cargonearbygeocode</code> when geocoding is enabled.
+
+Typeahead suggestions use the same name search over <code>searchFields</code>, through the <code>cargonearbysearch</code> API, plus <code>cargonearbygeocode</code> when geocoding is enabled.
 
 The search box can also look up any city or address through a Nominatim-compatible geocoder. This is '''off by default''' (<code>$wgNearMeGeocodeEnabled</code>), so installing NearMe does not send visitor queries to a third-party service. The public OpenStreetMap Nominatim instance allows about one request per second for a whole site, so self-host Nominatim for production use. Pasted coordinates never use the network.
 
