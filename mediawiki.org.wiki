@@ -5,8 +5,8 @@
 | description     = Cargo-backed location discovery via Special:Nearby and action=cargonearby
 | author          = [[User:PhotographerTom|Tom O'Neill]], Saintapedia contributors
 | maintainer      = [[User:PhotographerTom|Tom O'Neill]]
-| version         = 0.2.5
-| update          = 2026-07-17
+| version         = 0.3.0
+| update          = 2026-12-18
 | mediawiki       = 1.43+
 | php             = 8.1+
 | needs-updatephp = No
@@ -15,18 +15,24 @@
 | readme          = [https://github.com/Saintapedia/NearMe/blob/main/README.md README]
 | parameters      = <nowiki/>
 * $wgNearMeTables
+* $wgNearMeExamples
 * $wgNearMeConfigPage
 * $wgNearMeIntroPage
 * $wgNearMeDefaultRadius
 * $wgNearMeMaxRadius
 * $wgNearMeDefaultLimit
 * $wgNearMeMaxLimit
+* $wgNearMeGeocodeEnabled
+* $wgNearMeGeocodeUrl
+* $wgNearMeGeocodeCountryCodes
+* $wgNearMeGeocodeMaxLimit
+* $wgNearMeGeocodeMinInterval
 }}
 The '''NearMe''' extension provides '''Special:Nearby''' for finding wiki pages near a geographic coordinate, using {{ll|Extension:Cargo}} {{ll|Extension:Cargo/Data_types#Coordinates|Coordinates}} fields and Cargo's <code>NEAR</code> SQL query. It exposes <code>action=cargonearby</code> for the same search from JavaScript or external tools.
 
 NearMe is a Cargo-native alternative to {{ll|Extension:NearbyPages|NearbyPages}}, which depends on {{ll|Extension:GeoData|GeoData}}. Do not enable both NearMe and NearbyPages if they register the same special page name.
 
-Developed for [https://saintapedia.org/ Saintapedia].
+Developed for and used on [https://saintapedia.org/ Saintapedia].
 
 == Special:Nearby ==
 
@@ -36,9 +42,24 @@ The special page requests the user's location (with permission), or accepts manu
 https://example.org/wiki/Special:Nearby#/coord/40.4406,-79.9959
 </syntaxhighlight>
 
-Results are distance-sorted pages from the configured Cargo tables. Optional example links (configured in <code>MediaWiki:NearMe-config</code>) let users try a fixed location without GPS.
+Results are distance-sorted pages from the configured Cargo tables. Optional example links (default: Philadelphia, PA; configurable in <code>MediaWiki:NearMe-config</code> or <code>$wgNearMeExamples</code>) let users try a fixed location without GPS.
+
+Optional Leaflet map when {{ll|Extension:Maps|Maps}} is installed.
 
 <code>Special:NearMe</code> is a deprecated alias for the same page (bookmarks only).
+
+=== Search by name or place ===
+
+The landing screen has a search box over configured Cargo fields, so readers can find pages near a named place without GPS. It needs no <code>runcargoqueries</code> right: it searches only the tables in the NearMe configuration. These per-source keys in <code>MediaWiki:NearMe-config</code> or <code>$wgNearMeTables</code> control it:
+
+; <code>searchFields</code>
+: Cargo columns matched as substrings. Default: <code>_pageName</code> and <code>labelField</code>.
+; <code>displayFields</code>
+: Extra columns shown under each match.
+; <code>autocompleteField</code>
+: The field used for typeahead suggestions. Default: <code>labelField</code>. When {{ll|Extension:Page Forms|Page Forms}} is installed, suggestions come from its <code>pfautocomplete</code> API.
+
+The search box can also look up any city or address through a Nominatim-compatible geocoder. This is '''off by default''' (<code>$wgNearMeGeocodeEnabled</code>), so installing NearMe does not send visitor queries to a third-party service. The public OpenStreetMap Nominatim instance allows about one request per second for a whole site, so self-host Nominatim for production use. Pasted coordinates never use the network.
 
 == Installation ==
 
@@ -62,6 +83,15 @@ Add to <code>LocalSettings.php</code> '''after''' Cargo:
 <syntaxhighlight lang="php">
 wfLoadExtension( 'Cargo' );
 wfLoadExtension( 'NearMe' );
+
+$wgNearMeTables = [
+	[
+		'table' => 'Parishes',
+		'coordField' => 'ParishLocation',
+		'labelField' => 'ShortName',
+		'label' => 'Parishes',
+	],
+];
 </syntaxhighlight>
 
 Optional: install {{ll|Extension:Maps|Maps}} for the Leaflet results map (<code>ext.NearMe.maps</code> module).
@@ -78,9 +108,10 @@ Create a JSON page at <code>MediaWiki:NearMe-config</code> (wrap in <code>&lt;pr
   "defaultLimit": 50,
   "sources": [
     {
-      "table": "Places",
-      "coordField": "Coordinates",
-      "label": "Places"
+      "table": "Parishes",
+      "coordField": "ParishLocation",
+      "labelField": "ShortName",
+      "label": "Parishes"
     }
   ],
   "examples": [
@@ -93,12 +124,12 @@ Create a JSON page at <code>MediaWiki:NearMe-config</code> (wrap in <code>&lt;pr
 }
 </syntaxhighlight>
 
-When this page exists, it takes precedence over <code>$wgNearMeTables</code>.
+When this page exists, it takes precedence over <code>$wgNearMeTables</code>. A non-empty <code>examples</code> array replaces <code>$wgNearMeExamples</code>.
 
 === LocalSettings.php ===
 
 ; <code>$wgNearMeTables</code>
-: Fallback array of Cargo sources when <code>MediaWiki:NearMe-config</code> is absent. Each entry needs <code>table</code>, <code>coordField</code>, and <code>label</code>; <code>labelField</code> is optional.
+: Fallback array of Cargo sources when <code>MediaWiki:NearMe-config</code> is absent. Each entry needs <code>table</code>, <code>coordField</code>, and <code>label</code>; <code>labelField</code> is optional. Default ships as Parishes / <code>ParishLocation</code>.
 ; <code>$wgNearMeExamples</code>
 : Default “Try without GPS” location links. Ships with Philadelphia, PA (<code>39.9526, -75.1652</code>). A non-empty <code>examples</code> array in <code>MediaWiki:NearMe-config</code> replaces this list. Set to <code>[]</code> to hide examples when the wiki page has none.
 ; <code>$wgNearMeConfigPage</code>
@@ -113,6 +144,16 @@ When this page exists, it takes precedence over <code>$wgNearMeTables</code>.
 : Default maximum number of results. Default: <code>50</code>.
 ; <code>$wgNearMeMaxLimit</code>
 : Hard cap on results per request. Default: <code>100</code>.
+; <code>$wgNearMeGeocodeEnabled</code>
+: Turns on free-form place geocoding in the search box. Default: <code>false</code>.
+; <code>$wgNearMeGeocodeUrl</code>
+: Base URL of a Nominatim-compatible geocoder. Default: <code>https://nominatim.openstreetmap.org</code>; use a self-hosted instance in production.
+; <code>$wgNearMeGeocodeCountryCodes</code>
+: Optional comma-separated ISO 3166-1 country codes to bias results, for example <code>us</code>. Default: empty (worldwide).
+; <code>$wgNearMeGeocodeMaxLimit</code>
+: Maximum geocode suggestions per request. Default: <code>10</code>.
+; <code>$wgNearMeGeocodeMinInterval</code>
+: Minimum seconds between outbound geocode requests for the whole wiki, across all users. Default: <code>1.1</code>.
 
 == API ==
 
@@ -122,6 +163,13 @@ GET /api.php?action=cargonearby&format=json&gscoord=40.4406|-79.9959&gsradius=10
 
 Optional <code>table</code> parameter limits the search to one configured Cargo table.
 
+<syntaxhighlight lang="text">
+GET /api.php?action=cargonearbysearch&format=json&gsearch=Mary&gslimit=20
+GET /api.php?action=cargonearbygeocode&format=json&gsearch=Pittsburgh&gslimit=5
+</syntaxhighlight>
+
+<code>cargonearbysearch</code> backs the name search. <code>cargonearbygeocode</code> backs place lookup and is available only when <code>$wgNearMeGeocodeEnabled</code> is true. Both are rate-limited through <code>$wgRateLimits['nearme-search']</code>.
+
 == See also ==
 
 * {{ll|Extension:Cargo|Cargo}} — required dependency
@@ -129,6 +177,5 @@ Optional <code>table</code> parameter limits the search to one configured Cargo 
 * {{ll|Extension:Maps|Maps}} — optional Leaflet map for results
 * [https://github.com/Saintapedia/NearMe/issues Issue tracker]
 
-{{Used by}}
 
 [[Category:Extensions by Saintapedia{{#translation:}}]]
